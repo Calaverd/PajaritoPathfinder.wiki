@@ -1,4 +1,5 @@
 # Table of contents
+
 * [Home](Home)
 * Documentation by modules
   * [Graph](Graph)
@@ -8,4 +9,3 @@
   * [Node](Node)
   * [NodePath](NodePath)
   * [NodeRange](NodeRange)
-
