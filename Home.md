@@ -1,3 +1,3 @@
 Welcome to the PajaritoPathfinder wiki!
 
-Working in the documentation.
+This documentation still a work in progress for the future version of pajarito in the wip branch.
