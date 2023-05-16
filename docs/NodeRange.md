@@ -78,6 +78,30 @@ Returns the sum of all the weights from the tiles traveled to reach this point i
 - Returns:
   - `number`
 
+### iterNodes
+
+```lua
+(method) NodeRange:iterNodes()
+  -> iterator: fun():number|nil, Node|nil
+```
+
+Custom iterator that contains the nodes that form the `NodeRange`
+
+- Returns:
+  - *iterator* `fun():number|nil, Node|nil`
+
+### iterBorderNodes
+
+```lua
+(method) NodeRange:iterBorderNodes()
+  -> iterator: fun():number|nil, Node|nil
+```
+
+Custom iterator that contains the nodes that form the border of the `NodeRange`
+
+- Returns:
+  - *iterator* `fun():number|nil, Node|nil`
+
 ### borderHasPoint
 
 ```lua
