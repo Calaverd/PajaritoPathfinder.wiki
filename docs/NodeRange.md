@@ -70,7 +70,7 @@ Checks if a given point is contained within the NodeRange, if is contained retur
 ```
 
 Returns the sum of all the weights from the tiles traveled to reach this point in the range.
-  If the node is not contained, returns -1
+  If the node is not contained in the range or their border, returns -1
 
 - Argument:
   - *id* `integer`
@@ -126,7 +126,7 @@ Checks if a given point is contained within the border of this NodeRange.
 ```
 
 Returns the weight of the border node.
-  If is a negative number, the node can not be reached by its neighbours. If nil, the node does not exist on the border.
+  If is a negative number, the node can not be reached by its neighbors. If nil, the node does not exist on the border.
 
 - Argument:
   - *id* `integer`
