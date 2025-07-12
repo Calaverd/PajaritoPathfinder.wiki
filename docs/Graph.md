@@ -46,6 +46,21 @@ Returns the node with that id if exists in the graph, otherwise nil.
 - Returns:
   - `Node|nil`
 
+### getNodeAt
+
+```lua
+(method) Graph:getNodeAt(position: number[])
+  -> Node|nil
+```
+
+Returns the node at the given position if it exists in the graph, otherwise nil.
+
+- Argument:
+  - *position* `number[]`
+
+- Returns:
+  - `Node|nil`
+
 ### addNode
 
 ```lua
@@ -149,7 +164,7 @@ Sets the given table as the weight_map
 (method) Graph:setWall(position: number[], ...string|number)
 ```
 
-Adds a new wall in the given position with the given facing orientations.
+Adds a new wall in the given position with the given facing orientations. If no directions are provided, removes all walls at that position.
 
 - Arguments:
   - *position* `number[]`
@@ -374,6 +389,39 @@ Check if there is possible to go from one connected node to another.
 
 - Returns:
   - *way_is_posible* `boolean`
+
+### isWallBetween
+
+```lua
+(method) Graph:isWallBetween(start_pos: number[], destiny_pos: number[], direction: number)
+  -> boolean
+```
+
+Check if there is a wall blocking movement between two positions. User-friendly wrapper that takes positions instead of nodes.
+
+- Arguments:
+  - *start_pos* `number[]`
+  - *destiny_pos* `number[]`
+  - *direction* `number`
+
+- Returns:
+  - *way_is_blocked* `boolean`
+
+### hasWallBetween
+
+```lua
+(method) Graph:hasWallBetween(start_pos: number[], destiny_pos: number[])
+  -> boolean
+```
+
+Check if there is a wall between two adjacent positions. Automatically detects the direction based on position difference. Only works for adjacent positions (1 tile apart in cardinal/diagonal directions).
+
+- Arguments:
+  - *start_pos* `number[]`
+  - *destiny_pos* `number[]`
+
+- Returns:
+  - *way_is_blocked* `boolean`
 
 ### isImpassable
 
