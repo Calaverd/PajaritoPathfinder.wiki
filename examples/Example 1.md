@@ -183,7 +183,7 @@ local map_graph = Pajarito.Graph:new{ type= '2D', map= tile_map}
 map_graph:build()
 ```
 
-Then create a table to define the cost of movement for each of the tiles. Notice how a weight of 0 makes those tiles 'impassable'.
+Then create a table to define the cost of movement for each of the tiles. Notice how a weight of 0 makes those tiles 'impassable'. Weights can't be negative, every step has to cost something, and Pajarito will stop with an error if it finds a negative one.
 
 ```lua
 -- Now, we define the weights to be used for 

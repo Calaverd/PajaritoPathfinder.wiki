@@ -4,9 +4,10 @@
 
 ## Fields
 
-- *movements* `table` A table that contains the possible movements to translate in space in a grid.
-- *names* `table` A list of correspondences between number values to their string names.
-- *values* `table` The list of the possible directions.
+- *movements* `enum VON_NEUMANN_NEIGHBORHOOD` A table that contains the possible movements to translate in space in a grid.
+- *names* `enum direction_names` A list of correspondences between number values to their string names.
+- *is_diagonal* `table<integer, boolean>` Says if a direction crosses a tile corner instead of a side. A portal is not a diagonal.
+- *values* `enum values` The list of the possible directions.
 
 ## Functions
 
@@ -48,15 +49,16 @@ Takes any number of arguments that describes the direction and creates a number 
 ### isWallFacingDirection
 
 ```lua
-function Directions.isWallFacingDirection(wall: integer, direction: integer)
+function Directions.isWallFacingDirection(wall: integer, direction: string|integer)
   -> boolean
 ```
 
 Checks if the wall can block the movement in the given direction.
+  The direction can be its number, its name or a user alias, the same as when the wall was set.
 
 - Arguments:
   - *wall* `integer`
-  - *direction* `integer`
+  - *direction* `string|integer`
 
 - Returns:
   - `boolean`
@@ -83,7 +85,7 @@ function Directions.flip(direction: string|integer)
   -> integer
 ```
 
-Takes the name or the numeric id of a direction AND returns the flipped direction number id
+Takes the name, the numeric id or a user alias of a direction and returns the flipped direction number id
 
 - Argument:
   - *direction* `string|integer`

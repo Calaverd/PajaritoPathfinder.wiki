@@ -6,15 +6,9 @@
 
 - *start_id* `number` Id of the node from where the range starts.
 - *range* `number` Max allowed weight for traversal.
-- *node_traversal_weights* `{ NodeID: number }` Map of Node id to their corresponding weight in the range.
+- *node_traversal_weights* `table<integer, number>` Map of Node id to their corresponding weight in the range.
 - *type_movement* `string` The kind of movement is used to build the range.
-- *border* `{ NodeID: number }` Map of Node id that contains the border nodes to this range.
-- *graphGetNode* `fun(id: integer):Node|nil`
-- *graphIsWallInTheWay* `fun(origin: Node, destiny: Node, direction: number):boolean`
-- *map_type* `string`
-- *width* `number` Width from the graph map.
-- *height* `number` Height from the graph map.
-- *depth* `number` Depth from the graph map.
+- *border* `table<integer, number>` Map of Node id that contains the border nodes to this range.
 
 
 ## Methods
@@ -33,19 +27,6 @@ Defines a new node range.
 
 - Returns:
   - `NodeRange`
-
-### getIdFromPoint
-
-```lua
-(method) NodeRange:getIdFromPoint(point: number[])
-  -> integer
-```
-
-- Argument:
-  - *point* `number[]`
-
-- Returns:
-  - `integer`
 
 ### hasPoint
 
@@ -126,7 +107,7 @@ Checks if a given point is contained within the border of this NodeRange.
 ```
 
 Returns the weight of the border node.
-  If is a negative number, the node can not be reached by its neighbors. If nil, the node does not exist on the border.
+  If is a negative number, the node can not be reached by its neighbours. If nil, the node does not exist on the border.
 
 - Argument:
   - *id* `integer`
@@ -215,7 +196,7 @@ Returns a list with the nodes on the border.
 ### isWallInTheWay
 
 ```lua
-(method) NodeRange:isWallInTheWay(origin: Node, destiny: Node, direction: number)
+(method) NodeRange:isWallInTheWay(origin: Node, destiny: Node, direction: integer)
   -> way_is_posible: boolean
 ```
 
@@ -225,15 +206,70 @@ Check if there is possible to go from one connected node to another.
 - Arguments:
   - *origin* `Node`
   - *destiny* `Node`
-  - *direction* `number`
+  - *direction* `integer`
 
 - Returns:
   - *way_is_posible* `boolean`
 
+### getCheapestNeighbors
+
+```lua
+(method) NodeRange:getCheapestNeighbors(node: Node, closestToStart: fun(a: Node, b: Node):boolean)
+  -> cheapest_neighbors: Heap|nil
+  2. their_weight: number|nil
+```
+
+Finds the neighbours this node can step back to: the ones that are cheapest to reach from the start of the range.
+  Several neighbours can tie, so they come in a heap that pops first the one closest to the start.
+  Returns nil if there is no neighbour to step back to.
+
+- Arguments:
+  - *node* `Node`
+  - *closestToStart* `fun(a: Node, b: Node):boolean`
+
+- Returns:
+  - *cheapest_neighbors* `Heap|nil`
+  - *their_weight* `number|nil`
+
+### getBranchTo
+
+```lua
+(method) NodeRange:getBranchTo(node: Node, solved_branches: table<integer, table|NodePath>)
+  -> branch: NodePath|nil
+```
+
+Gives the path from the start of the range to this node.
+  This is the memoization that keeps the warranty of `getPathTo` fast. Every tie on the way back opens a new branch, and every branch meets more ties, so solving each branch from scratch doubles the work at every tie. But the path to a node is the same no matter which branch asks for it, so each node is solved once and remembered in `solved_branches`.
+  Returns nil if the node is still being solved further up the recursion: going back through it would walk in a circle.
+
+- Arguments:
+  - *node* `Node`
+  - *solved_branches* `table<integer, table|NodePath>` The branches solved so far.
+
+- Returns:
+  - *branch* `NodePath|nil`
+
+### getShortestBranch
+
+```lua
+(method) NodeRange:getShortestBranch(candidates: Heap, solved_branches: table<integer, table|NodePath>)
+  -> shortest: NodePath|nil
+```
+
+Solves the branch behind each of the candidates and returns the one with fewest steps. On a tie, the candidate closest to the start wins, as it is the first to come out of the heap.
+  Returns nil if every candidate is still being solved.
+
+- Arguments:
+  - *candidates* `Heap` The tied neighbours, see getCheapestNeighbors.
+  - *solved_branches* `table<integer, table|NodePath>`
+
+- Returns:
+  - *shortest* `NodePath|nil`
+
 ### getPathTo
 
 ```lua
-(method) NodeRange:getPathTo(destination: number[], warranty_shortest_path?: boolean)
+(method) NodeRange:getPathTo(destination: number[], warranty_shortest_path?: boolean, solved_branches?: table<integer, table|NodePath>)
   -> path: NodePath
 ```
 
@@ -245,6 +281,7 @@ Search if there is a path from the start node of the range to the destination.
 - Arguments:
   - *destination* `number[]` Position of the destination.
   - *warranty_shortest_path* `boolean?` Use only if you *absolutely* need the shortest, Can be slower on large maps.
+  - *solved_branches* `table<integer, table|NodePath>?` Internal, shared by the recursive calls, see getBranchTo.
 
 - Returns:
   - *path* `NodePath`

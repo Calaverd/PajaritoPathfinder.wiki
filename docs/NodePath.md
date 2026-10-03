@@ -6,10 +6,7 @@
 
 - *node_list* `Node[]` A list of the nodes in the path.
 - *weight* `number` The cost of traversing this path in the range.
-- *contains* `{ NodeID: number }` A map to check if the path has a node and its steep number.
-- *width* `number` Width from the graph map.
-- *height* `number` Height from the graph map.
-- *depth* `number` Depth from the graph map.
+- *contains* `table<integer, number>` A map to check if the path has a node and its steep number.
 
 
 ## Methods
@@ -36,7 +33,8 @@ Defines a new node range.
 (method) NodePath:addNode(node: Node)
 ```
 
-Adds a node
+Adds a node at the front of the path.
+  Paths are built from the end backwards, so each new node goes before the ones already in it.
 
 - Argument:
   - *node* `Node`
@@ -113,7 +111,8 @@ Gets the node at a given steep. If there is no node in that steep, returns nil.
   -> number|nil
 ```
 
-Returns in what steep this node is. If there is no node in the path, return nil.
+Returns in what steep this node is, counted from the start of the path, so `getNodeAtSteep(getStepAtNode(node))` gives back the node.
+  If there is no node in the path, return nil.
 
 - Argument:
   - *node* `Node`
@@ -128,7 +127,8 @@ Returns in what steep this node is. If there is no node in the path, return nil.
   -> len: number|nil
 ```
 
-Returns the length of the path if it follows the given branch.
+Returns the length of the path if it follows the given branch: the branch, and then this path from the bifurcation point on.
+  Returns nil if the branch is empty or the bifurcation point is not on this path.
 
 - Arguments:
   - *branch* `NodePath`

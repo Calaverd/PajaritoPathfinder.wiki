@@ -1,11 +1,22 @@
 /**
  * Helper script used to transform the generated doc.json of the lua language server
  * into propper markdown
+ *
+ * Generate the doc.json first, then pass its path, from the root of the wiki:
+ *   lua-language-server --doc=<path to the library>/pajarito --doc_out_path=<out dir>
+ *   node parse_lls_doc.mjs <out dir>/doc.json
  */
-import data from '/home/b/.vscode/extensions/sumneko.lua-3.6.19-linux-x64/server/log/doc.json' assert { type: "json" };
 import fs from 'fs';
 
-const clean_data = data.filter(section=>section.defines[0].file.includes('pajarito'))
+const data = JSON.parse(fs.readFileSync(process.argv[2] ?? './doc.json', 'utf8'));
+
+// The entries without a file are the settings of the language
+// server, and the variables are globals, like the module path
+const clean_data = data.filter(section=>
+    section.defines?.[0]?.file && section.type !== 'variable')
+
+// Newer versions of the language server give the positions as [line, column]
+const position = (start)=> Array.isArray(start) ? start[0]*100000 + start[1] : start;
 
 const param_rgx_str = /@\*param\*.*$/gm;
 const return_rgx_str = /@\*return\*.*$/gm;
@@ -49,7 +60,9 @@ clean_data.forEach(section=>{
         if (section.type === 'type' && sub.length === 0) {
             new_tree.types.push(section.name)
         }else{
-            sub = sub.sort((a,b)=> a.extends.start - b.extends.start );
+            // what is @private is not part of the documentation
+            sub = sub.filter(def=>def.visible !== 'private')
+                     .sort((a,b)=> position(a.extends.start) - position(b.extends.start) );
             const [section_description, _a, _b] = clearDescription(section.desc?? '')
             let content = { 
                 description: section_description , methods: {}, fields: {}, functions: {} }

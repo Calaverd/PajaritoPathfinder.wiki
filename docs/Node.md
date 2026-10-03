@@ -9,8 +9,6 @@
 - *position* `number[]` A list for the position on [x,y,z].
 - *conections* `table` The nodes that are neighbors to this one.
 - *objects* `{ ObjectID: boolean }` A list of the objects in this node.
-- *is_tile_number* `boolean` A value that stores the type of the tile.
-- *num_objects* `number` The number of objects in this node.
 
 ## Functions
 

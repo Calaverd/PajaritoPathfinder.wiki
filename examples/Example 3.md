@@ -10,20 +10,23 @@ Pajarito uses numeric directions that are **powers of 2**, allowing them to be c
 -- Import the lib
 local Pajarito = require 'pajarito'
 
--- The directions module contains all direction constants
+-- The directions module has the functions to work with directions
 local Directions = Pajarito.directions
+-- and keeps the numbers of each direction in its `values` table.
+-- We will use them a lot, so let's give them a short name.
+local dir = Directions.values
 
 -- Basic 4-directional movement (powers of 2)
-print("West/Left:", Directions.LEFT)   -- 1  
-print("North/Up:", Directions.UP)      -- 4 
-print("East/Right:", Directions.RIGHT) -- 16 
-print("South/Down:", Directions.DOWN)  -- 64 
+print("West/Left:", dir.LEFT)   -- 1  
+print("North/Up:", dir.UP)      -- 4 
+print("East/Right:", dir.RIGHT) -- 16 
+print("South/Down:", dir.DOWN)  -- 64 
 
 -- Diagonal directions
-print("Northwest:", Directions.UP_LEFT)     -- 2  
-print("Northeast:", Directions.UP_RIGHT)    -- 8  
-print("Southeast:", Directions.DOWN_RIGHT)  -- 32
-print("Southwest:", Directions.DOWN_LEFT)   -- 128
+print("Northwest:", dir.UP_LEFT)     -- 2  
+print("Northeast:", dir.UP_RIGHT)    -- 8  
+print("Southeast:", dir.DOWN_RIGHT)  -- 32
+print("Southwest:", dir.DOWN_LEFT)   -- 128
 ```
 
 ### Why These Specific Numbers?
@@ -41,7 +44,7 @@ local north_and_east = 4 + 16    -- 20 (binary: 010100)
 local all_three = 4 + 16 + 64    -- 84 (binary: 1010100)
 
 -- This is what mergeDirections() does internally
-local combined = Directions.mergeDirections(Directions.UP, Directions.RIGHT)
+local combined = Directions.mergeDirections(dir.UP, dir.RIGHT)
 print("Combined wall value:", combined)  -- 20
 
 
@@ -65,7 +68,7 @@ local map_graph = Pajarito.Graph:new{ type= '2D', map= tile_map}
 map_graph:build()
 
 -- Set a wall that blocks movement between (3,3) and (3,2)
-map_graph:setWall({3, 3}, Directions.UP)
+map_graph:setWall({3, 3}, dir.UP)
 
 -- This blocks movement in BOTH directions:
 -- - From (3,3) to (3,2) 
@@ -79,7 +82,7 @@ You can create walls that block multiple directions from the same position:
 
 ```lua
 -- Block both North and East movement from (2,2)
-map_graph:setWall({2, 2}, Directions.UP, Directions.RIGHT)
+map_graph:setWall({2, 2}, dir.UP, dir.RIGHT)
 
 -- This creates a combined wall value: 4 + 16 = 20
 -- Each wall blocks bidirectionally
@@ -91,7 +94,7 @@ To remove walls at a specific position, call `setWall()` with **only the positio
 
 ```lua
 -- Set some walls first
-map_graph:setWall({3, 3}, Directions.UP, Directions.RIGHT)
+map_graph:setWall({3, 3}, dir.UP, dir.RIGHT)
 
 -- Remove ALL walls at position (3,3) only
 map_graph:setWall({3, 3})  -- No directions = removes walls at this position
@@ -106,9 +109,9 @@ For complex wall layouts, use the bulk wall creation method:
 
 ```lua
 local wall_list = {
-    { {2, 2}, Directions.UP, Directions.RIGHT },     -- Block North and East from (2,2)
-    { {3, 3}, Directions.DOWN },                     -- Block South from (3,3)  
-    { {4, 3}, Directions.LEFT, Directions.DOWN }    -- Block West and South from (4,3)
+    { {2, 2}, dir.UP, dir.RIGHT },     -- Block North and East from (2,2)
+    { {3, 3}, dir.DOWN },                     -- Block South from (3,3)  
+    { {4, 3}, dir.LEFT, dir.DOWN }    -- Block West and South from (4,3)
 }
 
 map_graph:buildWalls(wall_list)
@@ -125,10 +128,10 @@ if wall_value then
     print("Wall found at (2,2) with value:", wall_value)
     
     -- Check specific directions using bitwise operations
-    if Directions.isWallFacingDirection(wall_value, Directions.UP) then
+    if Directions.isWallFacingDirection(wall_value, dir.UP) then
         print("Wall blocks North movement")
     end
-    if Directions.isWallFacingDirection(wall_value, Directions.RIGHT) then
+    if Directions.isWallFacingDirection(wall_value, dir.RIGHT) then
         print("Wall blocks East movement")  
     end
     
@@ -145,13 +148,13 @@ end
 
 ```lua
 -- Demonstrate how wall values combine
-map_graph:setWall({3, 3}, Directions.UP, Directions.RIGHT, Directions.DOWN)
+map_graph:setWall({3, 3}, dir.UP, dir.RIGHT, dir.DOWN)
 
 local wall_value = map_graph:getWallAt({3, 3})
 print("Combined wall value:", wall_value)  -- Should be 4 + 16 + 64 = 84
 
 -- You can manually calculate combined values
-local manual_combination = Directions.mergeDirections(Directions.UP, Directions.RIGHT, Directions.DOWN)
+local manual_combination = Directions.mergeDirections(dir.UP, dir.RIGHT, dir.DOWN)
 print("Manual combination:", manual_combination)  -- Same result: 84
 ```
 
@@ -174,9 +177,9 @@ map_graph:build()
 
 -- Create a "wall corridor" - force path to go around
 local walls = {
-    { {2, 2}, Directions.RIGHT },   -- Block between (2,2) and (3,2)
-    { {2, 3}, Directions.RIGHT },   -- Block between (2,3) and (3,3)  
-    { {2, 4}, Directions.RIGHT }    -- Block between (2,4) and (3,4)
+    { {2, 2}, dir.RIGHT },   -- Block between (2,2) and (3,2)
+    { {2, 3}, dir.RIGHT },   -- Block between (2,3) and (3,3)  
+    { {2, 4}, dir.RIGHT }    -- Block between (2,4) and (3,4)
 }
 
 map_graph:buildWalls(walls)
@@ -199,8 +202,8 @@ end
 -- Step 3: (2, 2)
 -- Step 4: (2, 1)
 -- Step 5: (3, 1)
--- Step 6: (4, 1)
--- Step 7: (4, 2)
+-- Step 6: (3, 2)
+-- Step 7: (3, 3)
 -- Step 8: (4, 3)
 ```
 
@@ -231,7 +234,7 @@ end
 local door_position = {3, 3}
 
 -- Close the door (add wall)
-map_graph:setWall(door_position, Directions.UP)
+map_graph:setWall(door_position, dir.UP)
 
 -- Test pathfinding with door closed
 local path_closed = map_graph:findPath({3, 4}, {3, 2})
@@ -252,9 +255,9 @@ Create enclosed areas using multiple walls:
 ```lua
 -- Create a room with walls on all sides
 local room_walls = {
-    { {3, 2}, Directions.UP, Directions.RIGHT, Directions.LEFT },   -- North wall
-    { {3, 3}, Directions.RIGHT, Directions.LEFT },                  -- Side walls  
-    { {3, 4}, Directions.DOWN, Directions.RIGHT, Directions.LEFT }  -- South wall
+    { {3, 2}, dir.UP, dir.RIGHT, dir.LEFT },   -- North wall
+    { {3, 3}, dir.RIGHT, dir.LEFT },                  -- Side walls  
+    { {3, 4}, dir.DOWN, dir.RIGHT, dir.LEFT }  -- South wall
 }
 
 map_graph:buildWalls(room_walls)
@@ -299,10 +302,12 @@ for _, adjacent_pos in ipairs(adjacent_positions) do
 end
 
 -- For explicit direction control, use the original method
-if map_graph:isWallBetween(pos_a, pos_b, Directions.RIGHT) then
+if map_graph:isWallBetween(pos_a, pos_b, dir.RIGHT) then
     print("Explicit direction check: Wall blocks eastward movement")
 end
 ```
+
+Just like `setWall`, the checks also understand the names of the directions and the aliases you defined, so `map_graph:isWallBetween(pos_a, pos_b, 'RIGHT')` works too. Use whichever reads better to you. And if you misspell one, say `'RIGTH'`, Pajarito stops with an error instead of quietly telling you there is no wall.
 
 ### Clearing All Walls vs. Clearing Specific Position
 
@@ -315,7 +320,7 @@ map_graph:setWall({3, 3})  -- Only affects position (3,3)
 
 -- Or rebuild with a new wall configuration
 local new_walls = {
-    { {1, 1}, Directions.RIGHT, Directions.DOWN }
+    { {1, 1}, dir.RIGHT, dir.DOWN }
 }
 map_graph:buildWalls(new_walls)
 ```

@@ -309,20 +309,38 @@ Creates a new priority heap that will contain Nodes and stores them based on the
 - Returns:
   - `Heap`
 
-### newNodeHeapDistance
+### newNodeHeapAStar
 
 ```lua
-(method) Graph:newNodeHeapDistance(position: number[])
+(method) Graph:newNodeHeapAStar(target: number[], type_movement?: string)
   -> Heap
 ```
 
-Creates a new priority heap that will contain Nodes and stores them based on their weight and distance.
+Creates a new priority heap for A* that will contain Nodes and stores them based on their accumulated weight plus an estimate of the remaining cost to the target.
+  The estimate never overestimates, so the path found is the cheapest.
 
-- Argument:
-  - *position* `number[]` Position of the destiny node.
+- Arguments:
+  - *target* `number[]` Position of the destiny node.
+  - *type_movement* `string?` Manhattan or diagonal.
 
 - Returns:
   - `Heap`
+
+### getDimensions
+
+```lua
+(method) Graph:getDimensions()
+  -> width: number
+  2. height: number
+  3. depth: number
+```
+
+Returns the width, height and depth of the map.
+
+- Returns:
+  - *width* `number`
+  - *height* `number`
+  - *depth* `number`
 
 ### positionToMapId
 
@@ -348,10 +366,40 @@ Converts a position given as a list to the corresponding node ID in the map. The
 
 Returns the weight of this node in the current weight_map.
   If the node is not in the weight_map, return the tile of the node if is a number.
-  If the tile of the node is not a number, returns the weight as impassable
+  If the tile of the node is not a number, returns the weight as impassable.
+  Negative weights are an error: the searches only work when every step costs something.
 
 - Argument:
   - *node* `Node`
+
+- Returns:
+  - `number`
+
+### getDiagonalCost
+
+```lua
+(method) Graph:getDiagonalCost()
+  -> number
+```
+
+How much more expensive is to cross a tile corner than to cross one of its sides.
+  By default a corner is barely more expensive, just enough to prefer a straight step when both cost the same. Set `diagonal_cost` on the graph settings to tune it,  `math.sqrt(2)` charges a corner for what it really measures and 1 makes a corner as cheap as a side.
+
+- Returns:
+  - `number`
+
+### getStepCost
+
+```lua
+(method) Graph:getStepCost(destiny: Node, direction: integer)
+  -> number
+```
+
+Returns what it costs to step into a node coming from one of their neighbours. Going by a corner costs more than going by a side.
+
+- Arguments:
+  - *destiny* `Node` The node being stepped into.
+  - *direction* `integer` The direction followed to get there.
 
 - Returns:
   - `number`
@@ -375,7 +423,7 @@ Do a check against the objects in the node. and if one is on the collision group
 ### isWallInTheWay
 
 ```lua
-(method) Graph:isWallInTheWay(start: Node, destiny: Node, direction: number)
+(method) Graph:isWallInTheWay(start: Node, destiny: Node, direction: integer)
   -> way_is_posible: boolean
 ```
 
@@ -385,7 +433,7 @@ Check if there is possible to go from one connected node to another.
 - Arguments:
   - *start* `Node`
   - *destiny* `Node`
-  - *direction* `number`
+  - *direction* `integer`
 
 - Returns:
   - *way_is_posible* `boolean`
@@ -393,8 +441,8 @@ Check if there is possible to go from one connected node to another.
 ### isWallBetween
 
 ```lua
-(method) Graph:isWallBetween(start_pos: number[], destiny_pos: number[], direction: number)
-  -> boolean
+(method) Graph:isWallBetween(start_pos: number[], destiny_pos: number[], direction: integer)
+  -> way_is_blocked: boolean
 ```
 
 Check if there is a wall blocking movement between two positions. User-friendly wrapper that takes positions instead of nodes.
@@ -402,7 +450,7 @@ Check if there is a wall blocking movement between two positions. User-friendly 
 - Arguments:
   - *start_pos* `number[]`
   - *destiny_pos* `number[]`
-  - *direction* `number`
+  - *direction* `integer`
 
 - Returns:
   - *way_is_blocked* `boolean`
@@ -411,10 +459,10 @@ Check if there is a wall blocking movement between two positions. User-friendly 
 
 ```lua
 (method) Graph:hasWallBetween(start_pos: number[], destiny_pos: number[])
-  -> boolean
+  -> way_is_blocked: boolean
 ```
 
-Check if there is a wall between two adjacent positions. Automatically detects the direction based on position difference. Only works for adjacent positions (1 tile apart in cardinal/diagonal directions).
+Check if there is a wall blocking movement between two adjacent positions. Automatically detects the direction based on position difference. Only works for adjacent positions (1 tile apart in cardinal/diagonal directions).
 
 - Arguments:
   - *start_pos* `number[]`
@@ -454,31 +502,6 @@ Creates a range of nodes that contains all possible paths with the specified max
 - Arguments:
   - *start* `number[]` Starting point.
   - *max_cost* `number` Max cost of the paths contained.
-  - *type_movement* `string?` Manhattan or diagonal.
-  - *collition_groups* `string[]?` A list of object groups to consider as impassable terrain.
-
-- Returns:
-  - *range* `NodeRange`
-
-### rangeForDirectPath
-
-```lua
-(method) Graph:rangeForDirectPath(use_dikstra: boolean, start: number[], target: number[], type_movement?: string, collition_groups?: string[])
-  -> range: NodeRange
-```
-
-Returns a range of the explored nodes to reach a certain path  
-
-```lua
- local start = {2,2}
- local target = {10,10}
- local node_range_a = my_graph:findPath(start, target, 'manhattan')
-```
-
-- Arguments:
-  - *use_dikstra* `boolean`
-  - *start* `number[]` Starting point.
-  - *target* `number[]` Target point.
   - *type_movement* `string?` Manhattan or diagonal.
   - *collition_groups* `string[]?` A list of object groups to consider as impassable terrain.
 
